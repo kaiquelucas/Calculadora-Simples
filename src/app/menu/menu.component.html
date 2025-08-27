@@ -1,0 +1,27 @@
+
+
+<h1 class="titulo" >Calculadora!</h1>
+<div class="quadrado">
+        <input class="display" type="text" [value]="entrada" readonly (input)="entrada = $any($event.target).value"
+            placeholder="Digite um número ou expressão"/>
+
+    <div class="bnt">
+        <button class="numero" (click)="apagar()">C</button>
+        <button class="numero" (click)="apagartudo()">X</button>
+        <button class="numero" (click)="Numero('*')">*</button>
+        <button class="numero" (click)="Numero('/')">/</button>
+        <button class="numero" (click)="Numero(um)">1</button>
+        <button class="numero" (click)="Numero(dois)">2</button>
+        <button class="numero" (click)="Numero(tres)">3</button>
+        <button class="numero" (click)="Numero('+')">+</button>
+        <button class="numero" (click)="Numero(quatro)">4</button>
+        <button class="numero" (click)="Numero(cinco)">5</button>
+        <button class="numero" (click)="Numero(seis)">6</button>
+        <button class="numero" (click)="Numero('-')">-</button>
+        <button class="numero" (click)="Numero(sete)">7</button>
+        <button class="numero" (click)="Numero(oito)">8</button>
+        <button class="numero" (click)="Numero(nove)">9</button>
+        <button class="numero" (click)="calcular()">=</button>
+        <button class="zero" (click)="Numero(zero)">0</button>
+    </div>
+</div>
