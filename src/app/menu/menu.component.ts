@@ -6,96 +6,96 @@ import { Component, HostListener } from '@angular/core';
   styleUrls: ['./menu.component.css']
 })
 export class MenuComponent {
-  public um: number = 1;
-  public dois: number = 2;
-  public tres: number = 3;
-  public quatro: number = 4;
-  public cinco: number = 5;
-  public seis: number = 6;
-  public sete: number = 7;
-  public oito: number = 8;
-  public nove: number = 9;
-  public zero: number = 0;
+  public um = 1;
+  public dois = 2;
+  public tres = 3;
+  public quatro = 4;
+  public cinco = 5;
+  public seis = 6;
+  public sete = 7;
+  public oito = 8;
+  public nove = 9;
+  public zero = 0;
 
-  entrada = "";
+  entrada = '';
   acaboudecalcular = false;
 
-  Numero(num: any) {
+  Numero(num: string | number) {
+    const s = String(num);
+    const isOp = /[+\-*/]/.test(s);
+
     if (this.acaboudecalcular) {
-      if (!isNaN(Number(num))) {
-        this.entrada = String(num);   // se for número, reinicia
-      } else {
-        this.entrada += String(num);  // se for operador, continua
-      }
+
+      this.entrada = isOp ? this.entrada + s : s;
       this.acaboudecalcular = false;
+      return;
+    }
+
+    
+    if (isOp && /[+\-*/]$/.test(this.entrada)) {
+      this.entrada = this.entrada.slice(0, -1) + s;
     } else {
-      this.entrada += String(num);
+      this.entrada += s;
     }
   }
 
   calcular() {
-    try {
-      const expr = String(this.entrada).trim();
-      if (/[\+\-\*\/]$/.test(expr)) return; // evita '=' com operador no fim
-      this.entrada = String(eval(expr));
-      this.acaboudecalcular = true;
-    } catch (erro) {
-      this.entrada = "Erro";
+  try {
+    // normaliza e valida a expressão
+    const expr = this.entrada.trim().replace(/,/g, '.');
+    if (!expr) return;
+    if (/[\+\-\*\/.]$/.test(expr)) return;
+    const result = Function(`"use strict"; return (${expr})`)();
+
+
+    if (!Number.isFinite(result) || Number.isNaN(result)) {
+      this.entrada = 'Não é possível dividir por zero';
       this.acaboudecalcular = false;
+      return;
     }
+
+    this.entrada = String(result);
+    this.acaboudecalcular = true;
+  } catch {
+    this.entrada = 'Erro';
+    this.acaboudecalcular = false;
   }
+}
 
   apagar() {
     this.entrada = this.entrada.slice(0, -1);
   }
 
   apagartudo() {
-    this.entrada = "";
+    this.entrada = '';
     this.acaboudecalcular = false;
   }
 
-  // ---- tecla do teclado ----
   @HostListener('window:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent) {
     const k = event.key;
 
-    // números 0–9
     if (k >= '0' && k <= '9') {
       this.Numero(k);
       event.preventDefault();
       return;
-    }
-
-    // operadores
-    if (k == '+' || k == '-' || k == '/' || k == '*') {
+    } else if (k === '+' || k === '-' || k === '/' || k === '*') {
       this.Numero(k);
       event.preventDefault();
       return;
-    }
-
-    // ponto (aceita vírgula e converte)
-    if (k === '.' || k === ',') {
+    } else if (k === '.' || k === ',') {
       this.Numero('.');
       event.preventDefault();
       return;
-    }
-
-    // calcular
-    if (k === 'Enter' || k === '=') {
+    } else if (k === 'Enter' || k === '=') {
       this.calcular();
       event.preventDefault();
       return;
-    }
-
-    // backspace
-    if (k === 'Backspace') {
+    } else if (k === 'Backspace') {
       this.apagar();
       event.preventDefault();
       return;
-    }
-
-    // limpar tudo
-    if (k === 'Escape' || k.toLowerCase() === 'c') {
+    } else if (k === 'Escape' || k.toLowerCase() === 'c') {
       this.apagartudo();
       event.preventDefault();
       return;
